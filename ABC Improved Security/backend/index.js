@@ -151,7 +151,8 @@ async function createPostV2(req, res) {
   }
 }
 
-v1.patch('/posts/:id', verifySupabaseSession, async (req, res) => {
+//v1.patch('/posts/:id', verifySupabaseSession, async (req, res) => {
+async function updatePostV1(req, res) {
   const { title, content } = req.body;
   try {
     const result = await pool.query(
@@ -167,7 +168,25 @@ v1.patch('/posts/:id', verifySupabaseSession, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   }
-});
+}
+
+async function updatePostV2(req, res) {
+  const { title, content } = req.body;
+  try {
+    const result = await pool.query(
+      `UPDATE abc_posts SET title = COALESCE($1, title), content = COALESCE($2, content)
+      WHERE id = $3 AND user_id = $4 RETURNING *`,
+      [title, content, req.params.id, req.user.userId]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found, or not yours to edit' });
+    }
+    sendSuccess(res, result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+}
 
 v1.delete('/posts/:id', verifySupabaseSession, async (req, res) => {
   try {
