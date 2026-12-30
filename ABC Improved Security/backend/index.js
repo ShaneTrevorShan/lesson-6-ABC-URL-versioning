@@ -121,7 +121,8 @@ async function getAllPostsV2(req, res) {
   }
 }
 
-v1.post('/posts', verifySupabaseSession, async (req, res) => {
+//v1.post('/posts', verifySupabaseSession, async (req, res) => {
+async function createPostV1(req, res) {
   const { title, content } = req.body;
   try {
     const result = await pool.query(
@@ -133,7 +134,22 @@ v1.post('/posts', verifySupabaseSession, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   }
-});
+}
+
+async function createPostV2(req, res) {
+  const { title, content } = req.body;
+  try {
+    const result = await pool.query(
+      'INSERT INTO abc_posts (title, content, user_id) VALUES ($1, $2, $3) RETURNING *',
+      [title, content, req.user.userId]
+    );
+    sendSuccess(res, result.rows[0], {}, 201);
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+}
 
 v1.patch('/posts/:id', verifySupabaseSession, async (req, res) => {
   const { title, content } = req.body;
