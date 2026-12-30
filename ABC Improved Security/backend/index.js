@@ -66,14 +66,24 @@ async function signupV2(req, res) {
   sendSuccess(res, { user: data.user });
 }
 
-v1.post('/auth/login', async (req, res) => {
+//v1.post('/auth/login', async (req, res) => {
+async function loginV1(req, res) {
   const { email, password } = req.body;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     return res.status(401).json({ error: error.message });
   }
   res.json({ session: data.session });
-});
+}
+
+async function loginV1(req, res) {
+  const { email, password } = req.body;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    return res.status(401).json({ error: error.message });
+  }
+  sendSuccess(res, { session: data.session });
+}
 
 /*v1.get('/whoami', verifySupabaseSession, (req, res) => {
   res.json({ userId: req.user.userId, email: req.user.email, role: req.user.role });
