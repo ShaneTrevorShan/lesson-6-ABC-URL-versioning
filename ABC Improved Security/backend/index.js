@@ -221,7 +221,8 @@ async function deletePostV2(req, res) {
   }
 }
 
-v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), async (req, res) => {
+//v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), async (req, res) => {
+async function forceDeletePostV1(req, res) {
   try {
     const result = await pool.query(
       'DELETE FROM abc_posts WHERE id = $1 RETURNING *',
@@ -235,7 +236,23 @@ v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), async
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   }
-});
+}
+
+async function forceDeletePostV2(req, res) {
+  try {
+    const result = await pool.query(
+      'DELETE FROM abc_posts WHERE id = $1 RETURNING *',
+      [req.params.id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found' });
+    }
+    sendSuccess(res, result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+}
 
 app.use("/api/v1", v1);
 
