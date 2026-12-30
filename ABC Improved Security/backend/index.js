@@ -76,7 +76,7 @@ async function loginV1(req, res) {
   res.json({ session: data.session });
 }
 
-async function loginV1(req, res) {
+async function loginV2(req, res) {
   const { email, password } = req.body;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
@@ -254,13 +254,28 @@ async function forceDeletePostV2(req, res) {
   }
 }
 
-app.use("/api/v1", v1);
-
 const v1 = express.Router();
+v1.post('/auth/signup', signupV1);
+v1.post('/auth/login', loginV1);
 v1.get("/whoami", verifySupabaseSession, whoamiv1);
+v1.get('/posts', getAllPostsV1);
+v1.post('/posts', verifySupabaseSession, createPostV1);
+v1.patch('/posts/:id', verifySupabaseSession, updatePostV1);
+v1.delete('/posts/:id', verifySupabaseSession, deletePostV1);
+v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), forceDeletePostV1);
 
 const v2 = express.Router();
+v1.post('/auth/signup', signupV2);
+v1.post('/auth/login', loginV2);
 v2.get("/whoami", verifySupabaseSession, whoamiv2);
+v1.get('/posts', getAllPostsV2);
+v1.post('/posts', verifySupabaseSession, createPostV2);
+v1.patch('/posts/:id', verifySupabaseSession, updatePostV2);
+v1.delete('/posts/:id', verifySupabaseSession, deletePostV2);
+v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), forceDeletePostV2);
+
+app.use("/api/v1", v1);
+app.use("/api/v2", v2);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
