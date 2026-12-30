@@ -41,7 +41,8 @@ function requireRole(role) {
   };
 }
 
-v1.post('/auth/signup', async (req, res) => {
+//v1.post('/auth/signup', async (req, res) => {
+async function signupV1(req, res) {
   const { email, password } = req.body;
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) {
@@ -51,7 +52,19 @@ v1.post('/auth/signup', async (req, res) => {
     return res.status(400).json({ error: error.message });
   }
   res.status(201).json({ user: data.user });
-});
+}
+
+async function signupV2(req, res) {
+  const { email, password } = req.body;
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) {
+    if (error.message.includes('already registered')) {
+      return res.status(409).json({ error: 'Email already in use' });
+    }
+    return res.status(400).json({ error: error.message });
+  }
+  sendSuccess(res, { user: data.user });
+}
 
 v1.post('/auth/login', async (req, res) => {
   const { email, password } = req.body;
