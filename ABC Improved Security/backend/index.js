@@ -41,7 +41,6 @@ function requireRole(role) {
   };
 }
 
-
 v1.post('/auth/signup', async (req, res) => {
   const { email, password } = req.body;
   const { data, error } = await supabase.auth.signUp({ email, password });
@@ -150,9 +149,13 @@ v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), async
   }
 });
 
-const v1 = express.Router();
-
 app.use("/api/v1", v1);
+
+const v1 = express.Router();
+v1.get("/whoami", verifySupabaseSession, whoamiv1);
+
+const v2 = express.Router();
+v2.get("/whoami", verifySupabaseSession, whoamiv2);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
