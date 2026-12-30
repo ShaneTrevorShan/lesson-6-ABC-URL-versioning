@@ -188,7 +188,8 @@ async function updatePostV2(req, res) {
   }
 }
 
-v1.delete('/posts/:id', verifySupabaseSession, async (req, res) => {
+//v1.delete('/posts/:id', verifySupabaseSession, async (req, res) => {
+async function deletePostV1(req, res) {
   try {
     const result = await pool.query(
       'DELETE FROM abc_posts WHERE id = $1 AND user_id = $2 RETURNING *',
@@ -202,7 +203,23 @@ v1.delete('/posts/:id', verifySupabaseSession, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   }
-});
+}
+
+async function deletePostV2(req, res) {
+  try {
+    const result = await pool.query(
+      'DELETE FROM abc_posts WHERE id = $1 AND user_id = $2 RETURNING *',
+      [req.params.id, req.user.userId]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found, or not yours to delete' });
+    }
+    sendSuccess(res, result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+}
 
 v1.delete('/posts/:id/force', verifySupabaseSession, requireRole('admin'), async (req, res) => {
   try {
