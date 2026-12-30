@@ -96,7 +96,8 @@ async function whoamiv2(req, res) {
   sendSuccess(res, { userId: req.user.userId, email: req.user.email, role: req.user.role });
 }
 
-v1.get('/posts', async (req, res) => {
+//v1.get('/posts', async (req, res) => {
+async function getAllPostsV1(req, res) {
   try {
     const result = await pool.query(
       `SELECT abc_posts.id, abc_posts.title, abc_posts.content, abc_posts.created_at, abc_posts.user_id, abc_users.username AS author FROM abc_posts JOIN abc_users ON abc_posts.user_id = abc_users.id ORDER BY abc_posts.created_at DESC`
@@ -106,7 +107,19 @@ v1.get('/posts', async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });
   }
-});
+}
+
+async function getAllPostsV2(req, res) {
+  try {
+    const result = await pool.query(
+      `SELECT abc_posts.id, abc_posts.title, abc_posts.content, abc_posts.created_at, abc_posts.user_id, abc_users.username AS author FROM abc_posts JOIN abc_users ON abc_posts.user_id = abc_users.id ORDER BY abc_posts.created_at DESC`
+    );
+    sendSuccess(res, result.rows, { count: result.rows.length });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+}
 
 v1.post('/posts', verifySupabaseSession, async (req, res) => {
   const { title, content } = req.body;
